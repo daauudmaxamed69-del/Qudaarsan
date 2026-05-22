@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qudaarsan - Fresh Vegetables Delivered</title>
+   <script>
+    // 1. Initialize the shared variable
+    let currentTotal = 0.00;
+
+    // 2. Function to add products
+    function updateTotal(price) {
+        // Add the new price to the mathematical total
+        currentTotal += price;
+        
+        // Update the big total display on the screen
+        const totalDisplay = document.getElementById('running-total');
+        if (totalDisplay) {
+            totalDisplay.innerText = currentTotal.toFixed(2);
+        }
+        
+        // Update the red cart icon count at the top
+        let cartCount = document.querySelector('.cart-count');
+        if (cartCount) {
+            // Converts the text to a number, adds 1, then puts it back
+            cartCount.innerText = parseInt(cartCount.innerText || 0) + 1;
+        }
+    }
+
+    // 3. Function to clear everything
+    function resetCart() {
+        if (confirm("Are you sure you want to clear your order?")) {
+            // Reset the math
+            currentTotal = 0.00;
+            
+            // Reset the big total display
+            const totalDisplay = document.getElementById('running-total');
+            if (totalDisplay) {
+                totalDisplay.innerText = "0.00";
+            }
+            
+            // Reset the red cart icon at the top
+            let cartCount = document.querySelector('.cart-count');
+            if (cartCount) {
+                cartCount.innerText = "0";
+            }
+        }
+    }
+</script>
+    <style>
+        /* 
+           1. GLOBAL & TYPOGRAPHY - Defines colors, fonts, and box sizing 
+           */
+
+        :root {
+            /* Variables for easy color changes across the entire site */
+            --color-primary: #629b4a; 
+            --color-secondary: #f6e6c4; 
+            --color-background: #ffffff; 
+            --color-text: #333333; 
+            --color-light-gray: #f4f4f4; 
+            --color-accent: #e50914; 
+            --max-width: 1200px; 
+        }
+
+        * {
+            /* Sets padding and border to be included in the element's total width/height */
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            /* Sets the default font and text alignment */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+            line-height: 1.6;
+            font: bold;
+            background-color: var(--color-background);
+            color: var(--color-text);
+            
+        }
+        
+        /* Center content and apply horizontal padding for the wide layout */
+        .container {
+            max-width: var(--max-width);
+            margin: 0 auto; 
+            padding: 0 20px; 
+        }
+
+        a {
+            /* Removes underlines from links and sets the primary color */
+            text-decoration: none;
+            color: var(--color-primary);
+        }
+
+        h1, h2, h3 {
+            /* Basic styling for headings */
+            margin-bottom: 0.5em;
+            color: var(--color-primary);
+        }
+
+        /* Styles for all primary buttons (e.g., 'SHOP NOW', 'Add to Cart') */
+        .button-primary, .add-to-cart-btn {
+            display: inline-block;
+            padding: 0.8em 1.5em;
+            background-color: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: background-color 0.3s;
+        }
+
+        .button-primary:hover, .add-to-cart-btn:hover {
+            /* Darker color when mouse hovers over the button */
+            background-color: #609f46; 
+        }
+
+
+        /* ----------------------------------
+           2. HEADER & NAVIGATION (Site Menu)
+           ---------------------------------- */
+
+        header {
+            /* Uses flexbox to space out the logo and navigation links */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 40px; 
+            border-bottom: 1px solid var(--color-light-gray);
+            position: sticky; /* Makes the header stay at the top when scrolling */
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(1px);
+        }
+
+        .logo a {
+            font-size: 1.8em; 
+            font-weight: 900;
+            color: rgb(113, 186, 107);
+        }
+
+        nav a {
+            /* Space between Home | Shop | About | Contact links */
+            margin-left: 30px;
+            font-size: 1.1em;
+            color: var(--color-text);
+            
+        }
+       nav a:hover{
+        color: #2d934cc8;
+       }
+
+      
+
+        /* 3. HOME - HERO SECTION (Banner with Smiling Man)*/
+
+      
+
+        .hero-content {
+            /* Uses flexbox to put text on the left and the image placeholder on the right */
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: left;
+            
+        }
+        
+        .hero-text {
+            /* Gives the text side less space than the image */
+            max-width: 40%;
+            padding-right: 20px;
+        }
+
+        .hero-image-placeholder {
+            /* Placeholder for the "Smiling Man with Box of Vegetables" image */
+            background-color: #757b73; 
+            height: 400px;
+            width: 55%; /* Makes the image wider than the text */
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.2em;
+            font-style: italic;
+            
+        }
+        
+        .hero-text h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        /*4. SHOP - PRODUCT GRID (Where customers buy) */
+   #cart-total-display {
+    background: #f9f9f9;
+    padding: 25px;
+    border-radius: 12px;
+    margin: 0 auto 30px auto; /* Centers the box and adds space below it */
+    text-align: center;      /* Changed to center for a better "Top" look */
+    border: 2px solid var(--color-primary);
+    max-width: 100%;         /* Ensures it matches the width of your grid */
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+#cart-total-display h3 {
+    margin: 0;
+    color: #333;
+    font-size: 1.2em;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+#cart-total-display p {
+    font-size: 2.5em;         /* Made the total larger since it's the focus */
+    color: var(--color-primary);
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+#cart-total-display small {
+    color: #888;
+    display: block;
+}
+
+/* Styling for the Reset Button */
+.reset-btn {
+    background-color: transparent;
+    color: #888;
+    border: 1px solid #ccc;
+    padding: 5px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8em;
+    margin-top: 10px;
+    transition: all 0.3s ease;
+}
+
+.reset-btn:hover {
+    background-color: #f0f0f0;
+    color: var(--color-accent); /* Red color for warning */
+    border-color: var(--color-accent);
+}
+        .shop-section {
+            padding: 40px 0;
+        }
+        
+        /* Grid layout for arranging product cards in neat rows and columns */
+        .product-grid {
+            /* Creates as many columns as will fit, each at least 220px wide */
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+            position-try-order: var(--color-secondary);
+        }
+
+        .product-card {
+            /* Style for the box around each vegetable product */
+            text-align: center;
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--color-light-gray);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+        }
+        .product-card:hover {
+            /* Slight lift effect when hovering */
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+        /* 1. Markii la doorto 'Greens', qari wax kasta oo aan ahayn greens */
+#greens-tab:checked ~ .product-grid .product-card:not(.greens) {
+    display: none;
+}
+
+/* 2. Markii la doorto 'Roots', qari wax kasta oo aan ahayn roots */
+#roots-tab:checked ~ .product-grid .product-card:not(.roots) {
+    display: none;
+}
+
+/* 3. Markii la doorto 'Fruits', qari wax kasta oo aan ahayn fruits */
+#fruits-tab:checked ~ .product-grid .product-card:not(.fruits) {
+    display: none;
+}
+
+/* 4. Style-ka category-ga firfircoon (Selected) */
+#greens-tab:checked ~ .category-list label[for="greens-tab"],
+#roots-tab:checked ~ .category-list label[for="roots-tab"],
+#fruits-tab:checked ~ .category-list label[for="fruits-tab"],
+#all:checked ~ .category-list label[for="all"] {
+    background: var(--color-secondary);
+    border: 2px solid var(--color-primary);
+    border-radius: 12px;
+}
+
+.category-item {
+    cursor: pointer;
+    padding: 10px;
+    transition: 0.3s;
+}
+
+        .product-image-placeholder {
+            /* Placeholder for the small product images (like Carrots, Broccoli) */
+            background-color: var(--color-light-gray);
+            height: 180px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--color-text);
+            font-size: 0.8em;
+        }
+
+        .product-card h3 {
+            font-size: 1.2em;
+            margin: 0;
+            color: var(--color-text);
+            font-weight: 600;
+        }
+
+        .product-card .price {
+            font-size: 1em;
+            color: var(--color-primary);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .add-to-cart-btn {
+            width: 100%;
+            padding: 0.6em;
+            font-size: 0.9em;
+        }
+        
+        /* Category Icons - The round icons for Herbs, Greens, etc. */
+        .category-browse {
+            padding: 40px 0;
+            background-color: var(--color-light-gray);
+            text-align: center;
+        }
+
+        .category-list {
+            /* Centers the icons and adds space between them */
+            display: flex;
+            justify-content: center;
+            gap: 40px; 
+            margin-top: 20px;
+        }
+
+        .category-item {
+            /* Stacks the round image/icon and the text vertically */
+            display: flex;
+            flex-direction: column; 
+            align-items: center;
+            color: var(--color-text);
+        }
+
+        .category-image {
+            /* This is the key to making the icons round */
+            width:  80px; 
+            height: 80px;
+            border-radius: 20%; /* Makes the image perfectly circular */
+            object-fit: fill;
+           
+            margin-bottom: 8px;
+            
+            /* Since the image is a placeholder, let's style the background */
+            background-color: white;
+            
+            
+        }
+
+        /* ----------------------------------
+           5. ABOUT & CONTACT SECTIONS
+           ---------------------------------- */
+
+        .info-section {
+            padding: 40px 0;
+            text-align: center;
+        }
+
+        .info-section h2 {
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+        
+        .contact-details p {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+
+        /* ----------------------------------
+           6. FOOTER (Bottom of the page)
+           ---------------------------------- */
+
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            font-size: 0.9em;
+            background-color: #60c96a; /* Dark background for the footer */
+            color: white;
+            border-top: 1px solid var(--color-light-gray);
+        }
+
+        footer a {
+            color: #ccc;
+            margin: 0 10px;
+        }
+
+        /* ----------------------------------
+   MEN WITH VEGETABLES IMAGE STYLING
+   ---------------------------------- */
+
+.hero-image-container {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%),
+                        linear-gradient(to right, black 80%, transparent 100%);
+    mask-image: linear-gradient(to bottom, rgb(90, 219, 90) 80%, transparent 100%);
+}
+
+.hero-man-image {
+    width: 100%;
+    max-width: 500px;             /* Limits the image size on large screens */
+    height: 450px;                /* Set a fixed height for consistency */
+        /* Ensures the photo doesn't stretch */
+        /* Soft rounded corners */
+    /* Smooth movement when hovering */
+    transition: all 0.4s ease;
+    mix-blend-mode: multiply; 
+    
+    /* Softens the very edge pixels */
+    filter: drop-shadow(0 0 1px rgba(127, 228, 65, 0.05)); 
+
+}
+
+.hero-man-image:hover {
+    transform: translateY(-10px); /* Lifts the image up slightly */
+    
+ 
+}
+
+
+/* General form container */
+.contact-form {
+    max-width: 400px;
+    margin: 40px auto;
+    text-align: left;
+    font-family: Arial, sans-serif;
+}
+
+/* Styling for all inputs and textarea */
+.contact-form input, 
+.contact-form textarea {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box; /* Ensures padding doesn't affect width */
+}
+
+/* Button styling */
+.button-primary {
+    background-color: #34a54d;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    width: 100%;
+    font-size: 16px;
+    text-align: center;
+}
+
+.button-primary:hover {
+    background-color: #7dcb8a;
+}
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <a href="#home">QUDAARSAN FRESH VEGETABLES</a>
+        </div>
+        <nav><h3>
+            <a href="#home">Home</a>
+            <a href="#shop">Shop</a>
+             <a href="#about">About</a>
+           <a href="#contact">Contact</a>
+        </h3>
+        </nav>
+    </header>
+    <section class="hero-banner" id="home">
+    <div class="container hero-content">
+        <div class="hero-text">
+            <h1>Freshness Delivered to Your Doorstep.</h1>
+            <p>Welcome to Qudaarsan Fresh Vegetables. Your trusted source for fresh, healthy, and locally inspired vegetables in Hargeisa, Somaliland.</p>
+            <a href="#shop" class="button-primary" style="margin-top: 20px;">START SHOPPING</a>
+        </div>
+        
+        <div class="hero-image-container">
+            <img src="VEGETABLE_MEN-removebg-preview.png" 
+                 alt="Man holding a box of fresh vegetables" 
+                 class="hero-man-image">
+        </div>
+    </div>
+</section>
+ 
+
+    
+    </section>
+
+    <section class="shop-section" id="shop">
+        <div class="container">
+            <h2>Our Fresh Produce - Delivered Daily</h2>
+       
+    
+            <div id="cart-total-display">
+    <h3>Current Order Total</h3>
+    <p>$<span id="running-total">0.00</span></p>
+    <small>Click products below to add to your box</small>
+    <div>
+        <button class="reset-btn" onclick="resetCart()">Reset Total</button>
+    </div>
+</div>
+     <section class="shop-section">
+    <div class="container">
+        
+        <input type="radio" name="filter" id="all" checked hidden>
+        <input type="radio" name="filter" id="greens-tab" hidden>
+        <input type="radio" name="filter" id="roots-tab" hidden>
+        <input type="radio" name="filter" id="fruits-tab" hidden>
+
+        <div class="category-list">
+    <label for="all" class="category-item">
+        <img src="ALL.jpg" alt="All Products" class="category-image">
+        <p>All Mixed</p>
+    </label>
+             
+            <label for="greens-tab" class="category-item">
+                <img src="GREENS.jpg" class="category-image">
+                <p>Leafy Greens</p>
+            </label>
+            <label for="roots-tab" class="category-item">
+                <img src="ROOTS.jpg" class="category-image">
+                <p>Root Veggies</p>
+            </label>
+            <label for="fruits-tab" class="category-item">
+                <img src="FRUITS.jpg" class="category-image">
+                <p>Fruits</p>
+            </label>
+        </div>
+
+        <div class="product-grid">
+            
+            <div class="product-card greens">
+                <img src="Spinach.jpg" alt="Spinach" class="category-image">
+                <h3>Local Spinach</h3>
+                <p class="price">$4.10 / kg</p>
+                <button class="add-to-cart-btn" onclick="updateTotal(4.10)">+ Add to Cart</button>
+            </div>
+            <div class="product-card greens">
+                <img src="Broccoli.jpg" alt="Broccoli" class="category-image">
+                <h3>Broccoli</h3>
+                <p class="price">$3.50 / kg</p>
+                <button class="add-to-cart-btn" onclick="updateTotal(3.50)">+ Add to Cart</button>
+            </div>
+            <div class="product-card greens">
+                <img src="Fresh Kale.jpg" alt="Kale" class="category-image">
+                <h3>Fresh Kale</h3>
+                <p class="price">$2.99 / kg</p>
+                <button class="add-to-cart-btn" onclick="updateTotal(2.99)">+ Add to Cart</button>
+            </div>
+
+            <div class="product-card roots">
+                <img src="CARROTS.jpg" alt="Carrots" class="category-image">
+                <h3>Organic Carrots</h3>
+                <p class="price">$3.49 / kg</p>
+                <button class="add-to-cart-btn" onclick="updateTotal(3.49)">+ Add to Cart</button>
+            </div>
+            <div class="product-card roots">
+                <img src="Potatoes.jpg" alt="Potatoes" class="category-image">
+                <h3>Russet Potatoes</h3>
+                <p class="price">$1.99 / kg</p>
+                <button class="add-to-cart-btn" onclick="updateTotal(1.99)">+ Add to Cart</button>
+            </div>
+            
+
+            <div class="product-card fruits">
+                <img src="Apples.jpg" alt="Apples" class="category-image">
+                <h3>Fresh Apples</h3>
+                <p class="price">$4.00 / kg</p>
+                <button class="add-to-cart-btn" onclick="updateTotal(4.00)">+ Add to Cart</button>
+            </div>
+            <div class="product-card fruits">
+                <img src="strawberry.jpg" alt="strawberry" class="category-image">
+                <h3>strawberry</h3>
+                <p class="price">$5.20 / kg</p>
+                <button class="add-to-cart-btn" onclick="updateTotal(5.20)">+ Add to Cart</button>
+            </div>
+            <div class="product-card fruits">
+                <img src="Bananas.jpg" alt="Bananas" class="category-image">
+                <h3>Bananas</h3>
+                <p class="price">$1.50 / kg</p>
+                <button class="add-to-cart-btn" onclick="updateTotal(1.50)">+ Add to Cart</button>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+  <section class="info-section" id="about" >
+        <div class="container">
+            <h2>Our Qudaarsan Story</h2>
+            <p style="max-width: 800px; margin: 0 auto; line-height: 1.8;">
+               Qudaarzan Fresh Vegetables is a fictional local brand created for a sample website project, inspired by the vibrant markets of Hargeisa, Somaliland.
+
+Qudaarsan was founded with a simple idea in dec 2025: to provide fresh, 
+healthy vegetables directly from local farms to customers. 
+Every morning, our vegetables are carefully selected to ensure quality, freshness, and natural taste.
+
+This project represents how a modern vegetable business can use technology to connect farmers and customers,
+ promote healthy living, and support local agriculture.
+
+Qudaarzan stands for freshness, trust, and community—from the farm to your table.
+            </p>
+        </div>
+    </section>
+
+     </div>
+            
+            <p style="text-align: center; margin-top: 30px; font-size: 1.1em; color: var(--color-primary);">**Delivery Information:** We offer free delivery on orders over $50 within the city limits.</p>
+        </div>
+
+    <section class="info-section" id="contact">
+        <div class="container contact-details">
+            <h2>Contact Qudaarsan</h2>
+            <p><strong>Email:</strong> info@qudaarsan.com</p>
+            <p><strong>Phone:</strong> +252 63 4000000</p>
+            <p><strong>Address:</strong> road 1 hargeisa / somaliland </p>
+            <p>We are available saturday to friday , 6:00 AM - 8:00 PM.</p>
+            
+           <form class="contact-form">
+        <input type="text" placeholder="Your Name" required>
+        <input type="number" placeholder="Your Number" required>
+        <textarea placeholder="Your Message" rows="4" required></textarea>
+        <button type="submit" class="button-primary">Send Message</button>
+    </form>
+        </div>
+
+    </section>
+
+    <footer>
+        <p>Qudaarsan &copy; 2025 | Freshness Guaranteed</p>
+    </footer>
+
+</body>
+</html>
